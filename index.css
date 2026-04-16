@@ -1,0 +1,80 @@
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background: #1e1e2f;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background-image: url(/_.jpeg);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+}
+
+form {
+    background: rgb(195, 247, 7);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+    font-weight: 600;
+    color: black;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 10px;
+    background: blue;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#output {
+    text-align: center;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+.booking {
+     background: rgb(229, 230, 227);
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.booking button {
+    margin-top: 5px;
+    margin-right: 5px;
+    padding: 5px;
+}
+  #search{
+    background-color: #f2ff7f;
+}
