@@ -1,45 +1,56 @@
-  const form = document.querySelector("#repairForm");
+ const form = document.querySelector("#repairForm");
 const output = document.querySelector("#output");
 const list = document.querySelector("#bookingsList");
 const search = document.querySelector("#search");
 
-// Load bookings
+
+// ========================
+// GET BOOKINGS
+// ========================
 function getBookings() {
     return JSON.parse(localStorage.getItem("bookings")) || [];
 }
 
-// Save bookings
+
+// ========================
+// SAVE BOOKINGS
+// ========================
 function saveBookings(bookings) {
     localStorage.setItem("bookings", JSON.stringify(bookings));
 }
 
-// Display bookings
-function displayBookings(filter = "") {
+
+// ========================
+// DISPLAY ALL BOOKINGS (ADMIN VIEW)
+// ========================
+function displayBookings() {
     const bookings = getBookings();
     list.innerHTML = "";
 
-    bookings
-        .filter(b => b.phone.includes(filter))
-        .forEach((b, index) => {
-            const div = document.createElement("div");
-            div.className = "booking";
+    bookings.forEach((b, index) => {
+        const div = document.createElement("div");
+        div.className = "booking";
 
-            div.innerHTML = `
-                <strong>${b.name}</strong> (${b.phone})<br>
-                Device: ${b.model}<br>
-                Status: ${b.status}<br>
-                Cost: ${b.cost || "N/A"}<br>
+        div.innerHTML = `
+            <strong>${b.name}</strong> (${b.phone})<br>
+            ID: ${b.id}<br>
+            Device: ${b.model}<br>
+            Status: ${b.status}<br>
+            Cost: ${b.cost || "N/A"}<br>
 
-                <button onclick="updateStatus(${index})">Change Status</button>
-                <button onclick="addCost(${index})">Add Cost</button>
-                <button onclick="deleteBooking(${index})">Delete</button>
-            `;
+            <button onclick="updateStatus(${index})">Change Status</button>
+            <button onclick="addCost(${index})">Add Cost</button>
+            <button onclick="deleteBooking(${index})">Delete</button>
+        `;
 
-            list.appendChild(div);
-        });
+        list.appendChild(div);
+    });
 }
 
-// Submit form
+
+// ========================
+// FORM SUBMIT
+// ========================
 form.addEventListener("submit", function (e) {
     e.preventDefault();
 
@@ -54,6 +65,7 @@ form.addEventListener("submit", function (e) {
     }
 
     const booking = {
+        id: Date.now().toString(),
         name,
         phone,
         model,
@@ -65,14 +77,28 @@ form.addEventListener("submit", function (e) {
     bookings.push(booking);
     saveBookings(bookings);
 
-    output.textContent = "Booking saved ✔";
-    output.style.color = "green";
+    // SUCCESS MESSAGE (CUSTOMER VIEW)
+    output.innerHTML = `
+        <p style="color: green;">Booking successful ✔</p>
+        <p><strong>Your Booking ID:</strong> ${booking.id}</p>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Device:</strong> ${model}</p>
+        <p><strong>Status:</strong> Pending</p>
+    `;
+
+    // AUTO CLEAR MESSAGE AFTER 5 SECONDS
+    setTimeout(() => {
+        output.innerHTML = "";
+    }, 5000);
 
     form.reset();
-    displayBookings();
 });
 
-// Delete
+
+// ========================
+// DELETE BOOKING
+// ========================
 function deleteBooking(index) {
     const bookings = getBookings();
     bookings.splice(index, 1);
@@ -80,7 +106,10 @@ function deleteBooking(index) {
     displayBookings();
 }
 
-// Update status
+
+// ========================
+// UPDATE STATUS
+// ========================
 function updateStatus(index) {
     const bookings = getBookings();
 
@@ -96,7 +125,10 @@ function updateStatus(index) {
     displayBookings();
 }
 
-// Add cost
+
+// ========================
+// ADD COST
+// ========================
 function addCost(index) {
     const cost = prompt("Enter repair cost:");
 
@@ -108,10 +140,44 @@ function addCost(index) {
     }
 }
 
-// Search
-search.addEventListener("input", function () {
-    displayBookings(search.value);
-});
 
-// Initial load
+// ========================
+// SEARCH (FULL HISTORY VIEW)
+// ========================
+function findBooking(filter) {
+    const bookings = getBookings();
+
+    const results = bookings.filter(b =>
+        b.id.includes(filter) ||
+        b.phone.includes(filter) ||
+        b.name.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    if (results.length === 0) {
+        output.innerHTML = "<p style='color:red;'>No booking found</p>";
+        return;
+    }
+
+    output.innerHTML = "<h3>📦 Booking History</h3>";
+
+    results.forEach(result => {
+        output.innerHTML += `
+            <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+                <p><strong>ID:</strong> ${result.id}</p>
+                <p><strong>Name:</strong> ${result.name}</p>
+                <p><strong>Phone:</strong> ${result.phone}</p>
+                <p><strong>Device:</strong> ${result.model}</p>
+                <p><strong>Status:</strong> ${result.status}</p>
+                <p><strong>Cost:</strong> ${result.cost || "Not set"}</p>
+            </div>
+        `;
+    });
+}
+
+
+// SEARCH INPUT
+search.addEventListener("input", function () {
+    findBooking(search.value);
+});
+// INITIAL LOAD.
 displayBookings();
